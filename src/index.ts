@@ -3,6 +3,22 @@ const TOKYO_COORDINATES = {
     longitude: 139.6917
 };
 
+interface WeatherResponse {
+    latitude: number;
+    longitude: number;
+    generationtime_ms: number;
+    utc_offset_seconds: number;
+    timezone: string;
+    timezone_abbreviation: string;
+    current: {
+        time: string;
+        weather_code: number;
+        temperature_2m: number;
+        relative_humidity_2m: number;
+        wind_speed_10m: number;
+    };
+}
+
 const describeWeatherCode = (code: number): string => {
     if (code === 0) return "快晴";
     if (code === 1) return "晴れ";
@@ -33,9 +49,12 @@ const main = async (): Promise<void> => {
         throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    const weather = await response.json();
+    const weather: WeatherResponse = await response.json();
     console.log(`東京の現在: ${weather.current.time}`);
     console.log(`天気: ${describeWeatherCode(weather.current.weather_code)}`);
+    console.log(`気温: ${weather.current.temperature_2m}°C`);
+    console.log(`湿度: ${weather.current.relative_humidity_2m}%`);
+    console.log(`風速: ${weather.current.wind_speed_10m} km/h`);
 };
 
 main().catch(error => {
